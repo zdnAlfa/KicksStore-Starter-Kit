@@ -1,46 +1,73 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:e_commerce/app/core/services/auth_service.dart';
 import 'package:e_commerce/app/core/theme/app_colors.dart';
 import 'package:e_commerce/app/routes/app_pages.dart';
 
-/// Controller Manajemen Form Login (Sesi 04: Form Handling & Validasi Input)
+/// Controller Manajemen Form Login (Sesi 04 & 08: Form Handling, Validasi & Route Return)
 class LoginController extends GetxController {
+  static const String _keyRememberMe = 'login_remember_me';
+  static const String _keySavedEmail = 'login_saved_email';
+
   // GlobalKey untuk memvalidasi seluruh TextFormField dalam Form
   final formKey = GlobalKey<FormState>();
 
-  // TextEditingController untuk menangkap teks input
+  // TextEditingController untuk menangkap input teks siswa
   late final TextEditingController emailController;
   late final TextEditingController passwordController;
 
-  // State Reaktif GetX untuk UI interaktif
+  // State Reaktif GetX untuk visibilitas kata sandi, loading, & ingat saya
   final isPasswordHidden = true.obs;
-  final rememberMe = true.obs;
   final isLoading = false.obs;
+  final rememberMe = false.obs;
 
   @override
   void onInit() {
     super.onInit();
     emailController = TextEditingController();
     passwordController = TextEditingController();
+    _loadRememberedEmail();
   }
 
   @override
   void onClose() {
-    // Edukasi SMK: Selalu dispose controller input untuk mencegah kebocoran memori (memory leak)
     emailController.dispose();
     passwordController.dispose();
     super.onClose();
   }
 
-  // Toggle visibilitas kata sandi (lihat / sembunyikan)
-  void togglePasswordVisibility() {
-    isPasswordHidden.value = !isPasswordHidden.value;
+  // Muat email tersimpan jika sebelumnya user mencentang "Ingat Saya"
+  Future<void> _loadRememberedEmail() async {
+    final prefs = await SharedPreferences.getInstance();
+    final remembered = prefs.getBool(_keyRememberMe) ?? false;
+    rememberMe.value = remembered;
+    if (remembered) {
+      emailController.text = prefs.getString(_keySavedEmail) ?? '';
+    }
   }
 
-  // Toggle checkbox Ingat Saya
+  // Toggle checkbox "Ingat Saya" (cocok langsung dengan Checkbox.onChanged)
   void toggleRememberMe(bool? value) {
     rememberMe.value = value ?? false;
+  }
+
+  // Simpan / hapus email sesuai status checkbox
+  Future<void> _persistRememberMe() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (rememberMe.value) {
+      await prefs.setBool(_keyRememberMe, true);
+      await prefs.setString(_keySavedEmail, emailController.text.trim());
+    } else {
+      await prefs.remove(_keyRememberMe);
+      await prefs.remove(_keySavedEmail);
+    }
+  }
+
+  // Toggle visibilitas kata sandi (Mata Terbuka / Tertutup)
+  void togglePasswordVisibility() {
+    isPasswordHidden.value = !isPasswordHidden.value;
   }
 
   // Validasi Alamat Email dengan Regular Expression (Regex)
@@ -59,46 +86,62 @@ class LoginController extends GetxController {
 
   // Validasi Kata Sandi (Minimal 6 karakter)
   String? validatePassword(String? value) {
-  if (value == null || value.isEmpty) {
-    return 'Kata sandi wajib diisi';
+    if (value == null || value.isEmpty) {
+      return 'Kata sandi wajib diisi';
+    }
+    if (value.length < 6) {
+      return 'Kata sandi minimal 6 karakter';
+    }
+    return null;
   }
-  if (value.length < 6) {
-    return 'Kata sandi minimal 6 karakter';
-  }
-  if (!RegExp(r'[0-9]').hasMatch(value)) {
-    return 'Kata sandi harus mengandung minimal 1 angka (0-9)';
-  }
-  return null;
-}
 
   // Aksi Masuk Akun
   Future<void> login() async {
     // 1. Jalankan validasi seluruh field form
-    if (!formKey.currentState!.validate()) {
+    if (formKey.currentState != null && !formKey.currentState!.validate()) {
       return;
     }
 
-    // 2. Aktifkan indikator loading
     isLoading.value = true;
 
     try {
-      // Simulasi delay request jaringan (akan digantikan Firebase Auth di Sesi 09)
-      await Future.delayed(const Duration(milliseconds: 1200));
+      // Sesi 08: Simpan status login ke AuthService
+      if (Get.isRegistered<AuthService>()) {
+        await AuthService.to.login(
+          emailController.text.trim(),
+          passwordController.text,
+        );
+      }
 
-      Get.snackbar(
-        'Berhasil Masuk 🎉',
-        'Selamat datang kembali di KicksStore!',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: AppColors.success,
-        colorText: Colors.white,
-        margin: const EdgeInsets.all(16),
-        borderRadius: 12,
-        duration: const Duration(seconds: 2),
-        icon: const Icon(Icons.check_circle_outline, color: Colors.white),
-      );
+      // Simpan preferensi "Ingat Saya"
+      await _persistRememberMe();
 
-      // Navigasi ke Beranda dan bersihkan riwayat rute auth
-      Get.offAllNamed(Routes.HOME);
+      if (!Get.testMode && Get.overlayContext != null) {
+        Get.snackbar(
+          'Berhasil Masuk 🎉',
+          'Selamat datang kembali di KicksStore!',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppColors.success,
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+          borderRadius: 12,
+          duration: const Duration(seconds: 2),
+          icon: const Icon(Icons.check_circle_outline, color: Colors.white),
+        );
+      }
+
+      // Sesi 08: Periksa apakah ada return route (misal dari pencegatan /checkout)
+      String? returnRoute;
+      if (Get.isRegistered<AuthService>()) {
+        returnRoute = AuthService.to.redirectRoute;
+        AuthService.to.redirectRoute = null; // Reset rute setelah dibaca
+      }
+
+      if (returnRoute != null && returnRoute.isNotEmpty) {
+        Get.offNamed(returnRoute);
+      } else {
+        Get.offAllNamed(Routes.HOME);
+      }
     } finally {
       isLoading.value = false;
     }
