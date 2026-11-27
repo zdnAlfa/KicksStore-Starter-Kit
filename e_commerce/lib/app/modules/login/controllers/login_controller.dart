@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:e_commerce/app/core/services/auth_service.dart';
 import 'package:e_commerce/app/core/theme/app_colors.dart';
@@ -8,66 +7,48 @@ import 'package:e_commerce/app/routes/app_pages.dart';
 
 /// Controller Manajemen Form Login (Sesi 04 & 08: Form Handling, Validasi & Route Return)
 class LoginController extends GetxController {
-  static const String _keyRememberMe = 'login_remember_me';
-  static const String _keySavedEmail = 'login_saved_email';
-
   // GlobalKey untuk memvalidasi seluruh TextFormField dalam Form
   final formKey = GlobalKey<FormState>();
 
-  // TextEditingController untuk menangkap input teks siswa
+  // TextEditingController untuk menangkap teks input
   late final TextEditingController emailController;
   late final TextEditingController passwordController;
 
-  // State Reaktif GetX untuk visibilitas kata sandi, loading, & ingat saya
+  // State Reaktif GetX untuk UI interaktif
   final isPasswordHidden = true.obs;
+  final rememberMe = true.obs;
   final isLoading = false.obs;
-  final rememberMe = false.obs;
 
   @override
   void onInit() {
     super.onInit();
     emailController = TextEditingController();
     passwordController = TextEditingController();
-    _loadRememberedEmail();
+
+    // Sesi 09: Jika pengguna sudah dalam status login aktif, arahkan kembali ke Beranda
+    if (Get.isRegistered<AuthService>() && AuthService.to.isLoggedIn.value) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Get.offAllNamed(Routes.HOME);
+      });
+    }
   }
 
   @override
   void onClose() {
+    // Edukasi SMK: Selalu dispose controller input untuk mencegah kebocoran memori (memory leak)
     emailController.dispose();
     passwordController.dispose();
     super.onClose();
   }
 
-  // Muat email tersimpan jika sebelumnya user mencentang "Ingat Saya"
-  Future<void> _loadRememberedEmail() async {
-    final prefs = await SharedPreferences.getInstance();
-    final remembered = prefs.getBool(_keyRememberMe) ?? false;
-    rememberMe.value = remembered;
-    if (remembered) {
-      emailController.text = prefs.getString(_keySavedEmail) ?? '';
-    }
-  }
-
-  // Toggle checkbox "Ingat Saya" (cocok langsung dengan Checkbox.onChanged)
-  void toggleRememberMe(bool? value) {
-    rememberMe.value = value ?? false;
-  }
-
-  // Simpan / hapus email sesuai status checkbox
-  Future<void> _persistRememberMe() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (rememberMe.value) {
-      await prefs.setBool(_keyRememberMe, true);
-      await prefs.setString(_keySavedEmail, emailController.text.trim());
-    } else {
-      await prefs.remove(_keyRememberMe);
-      await prefs.remove(_keySavedEmail);
-    }
-  }
-
-  // Toggle visibilitas kata sandi (Mata Terbuka / Tertutup)
+  // Toggle visibilitas kata sandi (lihat / sembunyikan)
   void togglePasswordVisibility() {
     isPasswordHidden.value = !isPasswordHidden.value;
+  }
+
+  // Toggle checkbox Ingat Saya
+  void toggleRememberMe(bool? value) {
+    rememberMe.value = value ?? false;
   }
 
   // Validasi Alamat Email dengan Regular Expression (Regex)
@@ -102,19 +83,17 @@ class LoginController extends GetxController {
       return;
     }
 
+    // 2. Aktifkan indikator loading
     isLoading.value = true;
 
     try {
-      // Sesi 08: Simpan status login ke AuthService
+      // Sesi 08 & 09: Simpan status login ke AuthService via Firebase Auth
       if (Get.isRegistered<AuthService>()) {
         await AuthService.to.login(
           emailController.text.trim(),
           passwordController.text,
         );
       }
-
-      // Simpan preferensi "Ingat Saya"
-      await _persistRememberMe();
 
       if (!Get.testMode && Get.overlayContext != null) {
         Get.snackbar(
@@ -134,13 +113,28 @@ class LoginController extends GetxController {
       String? returnRoute;
       if (Get.isRegistered<AuthService>()) {
         returnRoute = AuthService.to.redirectRoute;
-        AuthService.to.redirectRoute = null; // Reset rute setelah dibaca
+        AuthService.to.redirectRoute = null;
       }
 
       if (returnRoute != null && returnRoute.isNotEmpty) {
         Get.offNamed(returnRoute);
       } else {
         Get.offAllNamed(Routes.HOME);
+      }
+    } catch (e) {
+      if (!Get.testMode && Get.overlayContext != null) {
+        final errorMessage = AuthService.mapFirebaseAuthError(e);
+        Get.snackbar(
+          'Gagal Masuk',
+          errorMessage,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppColors.error,
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+          borderRadius: 12,
+          duration: const Duration(seconds: 3),
+          icon: const Icon(Icons.error_outline, color: Colors.white),
+        );
       }
     } finally {
       isLoading.value = false;
