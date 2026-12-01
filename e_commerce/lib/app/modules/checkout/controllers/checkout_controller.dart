@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import 'package:e_commerce/app/core/services/auth_service.dart';
 import 'package:e_commerce/app/core/theme/app_colors.dart';
+import 'package:e_commerce/app/data/models/cart_item_model.dart';
 import 'package:e_commerce/app/data/models/order_model.dart';
 import 'package:e_commerce/app/modules/cart/controllers/cart_controller.dart';
 import 'package:e_commerce/app/routes/app_pages.dart';
@@ -193,10 +194,14 @@ class CheckoutController extends GetxController {
   }
 
   // Getter Finansial Rincian Biaya
-  int get subtotal => cart.subtotal;
-  int get tax => cart.tax;
-  int get courierFee =>
-      cart.items.isEmpty ? 0 : courierOptions[selectedCourierIndex.value].cost;
+  List<CartItemModel> get itemsToCheckout =>
+      cart.selectedItems.isNotEmpty ? cart.selectedItems : cart.items;
+  int get subtotal =>
+      itemsToCheckout.fold<int>(0, (total, item) => total + item.subtotal);
+  int get tax => (subtotal * 0.11).round();
+  int get courierFee => itemsToCheckout.isEmpty
+      ? 0
+      : courierOptions[selectedCourierIndex.value].cost;
   int get promoDiscount => discountAmount.value;
   int get grandTotal => subtotal + tax + courierFee - promoDiscount;
 
@@ -228,7 +233,7 @@ class CheckoutController extends GetxController {
       }
 
       // Konversi item keranjang ke OrderItemModel
-      final orderItems = cart.items.map((cartItem) {
+      final orderItems = itemsToCheckout.map((cartItem) {
         return OrderItemModel(
           productId: cartItem.product.id,
           name: cartItem.product.name,
@@ -278,7 +283,12 @@ class CheckoutController extends GetxController {
       }
 
       // Kosongkan keranjang belanja
-      await cart.clearCartAsync();
+      // Kosongkan hanya item yang di-checkout dari keranjang belanja
+      if (cart.selectedItems.isNotEmpty) {
+        await cart.removeSelectedItemsAsync();
+      } else {
+        await cart.clearCartAsync();
+      }
       return true;
     } finally {
       isLoading.value = false;
