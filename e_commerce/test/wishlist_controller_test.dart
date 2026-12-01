@@ -3,8 +3,12 @@ import 'dart:async';
 import 'package:e_commerce/app/core/network/result.dart';
 import 'package:e_commerce/app/data/models/product_model.dart';
 import 'package:e_commerce/app/data/repository/product_repository.dart';
+import 'package:e_commerce/app/modules/cart/controllers/cart_controller.dart';
 import 'package:e_commerce/app/modules/wishlist/controllers/wishlist_controller.dart';
+import 'package:e_commerce/app/modules/wishlist/views/wishlist_view.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 
 void main() {
   test('loads and refreshes wishlist from repository updates', () async {
@@ -17,12 +21,29 @@ void main() {
     expect(controller.wishlist.map((product) => product.id), ['first']);
 
     repository.emit([firstProduct, secondProduct]);
-    expect(
-      controller.wishlist.map((product) => product.id),
-      ['first', 'second'],
-    );
+    expect(controller.wishlist.map((product) => product.id), [
+      'first',
+      'second',
+    ]);
 
     controller.onClose();
+    await repository.close();
+  });
+
+  testWidgets('shows a card for each saved wishlist product', (tester) async {
+    final repository = _FakeProductRepository([_product('saved-sneaker')]);
+    final controller = WishlistController(repository);
+    Get.put<CartController>(CartController());
+    Get.put<WishlistController>(controller);
+
+    await tester.pumpWidget(const GetMaterialApp(home: WishlistView()));
+    await tester.pump();
+
+    expect(find.text('saved-sneaker'), findsOneWidget);
+    expect(find.text('Rp 100'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    Get.reset();
     await repository.close();
   });
 }

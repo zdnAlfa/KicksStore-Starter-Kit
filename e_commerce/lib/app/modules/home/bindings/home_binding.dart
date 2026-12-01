@@ -4,7 +4,7 @@ import 'package:e_commerce/app/core/network/dio_client.dart';
 import 'package:e_commerce/app/data/local/product_local_datasource.dart';
 import 'package:e_commerce/app/data/remote/product_remote_datasource.dart';
 import 'package:e_commerce/app/data/repository/product_repository.dart';
-import 'package:e_commerce/app/modules/cart/controllers/cart_controller.dart';
+import 'package:e_commerce/app/modules/cart/bindings/cart_binding.dart';
 import '../controllers/home_controller.dart';
 
 /// Sesi 03, 05 & 07: Dependency Injection via Binding (Clean Architecture mobodrive)
@@ -13,17 +13,13 @@ class HomeBinding extends Bindings {
   @override
   void dependencies() {
     // 1. Core Network: DioClient terpusat
-    Get.lazyPut<DioClient>(
-      () => DioClient(),
-    );
+    Get.lazyPut<DioClient>(() => DioClient());
 
     // 2. Data Sources: Remote & Local (Hive CE)
     Get.lazyPut<ProductRemoteDataSource>(
       () => ProductRemoteDataSourceImpl(Get.find<DioClient>()),
     );
-    Get.lazyPut<ProductLocalDataSource>(
-      () => ProductLocalDataSourceImpl(),
-    );
+    Get.lazyPut<ProductLocalDataSource>(() => ProductLocalDataSourceImpl());
 
     // 3. Repository: Abstraksi Repository yang menerima Remote & Local DataSource
     Get.lazyPut<ProductRepository>(
@@ -33,10 +29,8 @@ class HomeBinding extends Bindings {
       ),
     );
 
-    // 4. Cart Controller: State global keranjang belanja
-    Get.lazyPut<CartController>(
-      () => CartController(),
-    );
+    // 4. Cart Controller: State persisten keranjang belanja
+    CartBinding.ensureDependencies();
 
     // 5. Home Controller: Menerima ProductRepository via Constructor Injection
     Get.lazyPut<HomeController>(

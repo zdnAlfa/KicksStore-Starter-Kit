@@ -136,6 +136,9 @@ class WishlistView extends GetView<WishlistController> {
     ProductModel product,
     bool isDark,
   ) {
+    final imageCacheSize = (80 * MediaQuery.devicePixelRatioOf(context))
+        .round();
+
     return InkWell(
       onTap: () => controller.openDetail(product),
       borderRadius: BorderRadius.circular(16),
@@ -163,6 +166,8 @@ class WishlistView extends GetView<WishlistController> {
                     : Image.network(
                         product.imageUrl,
                         fit: BoxFit.cover,
+                        cacheWidth: imageCacheSize,
+                        cacheHeight: imageCacheSize,
                         errorBuilder: (_, __, ___) => Container(
                           color: Colors.grey.shade200,
                           child: const Icon(Icons.broken_image),
@@ -217,8 +222,7 @@ class WishlistView extends GetView<WishlistController> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: _primary,
                             foregroundColor: Colors.white,
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 12),
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),

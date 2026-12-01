@@ -7,13 +7,23 @@ import '../controllers/cart_controller.dart';
 class CartBinding extends Bindings {
   @override
   void dependencies() {
+    ensureDependencies();
+  }
+
+  static void ensureDependencies() {
     // 1. Daftarkan DataSource lokal jika belum ada di GetX pool
     if (!Get.isRegistered<CartLocalDataSource>()) {
-      Get.lazyPut<CartLocalDataSource>(() => CartLocalDataSourceImpl());
+      Get.lazyPut<CartLocalDataSource>(
+        () => CartLocalDataSourceImpl(),
+        fenix: true,
+      );
     }
     // 2. Suntikkan CartLocalDataSource ke dalam CartController
-    Get.lazyPut<CartController>(
-      () => CartController(localDataSource: Get.find<CartLocalDataSource>()),
-    );
+    if (!Get.isRegistered<CartController>()) {
+      Get.lazyPut<CartController>(
+        () => CartController(localDataSource: Get.find<CartLocalDataSource>()),
+        fenix: true,
+      );
+    }
   }
 }

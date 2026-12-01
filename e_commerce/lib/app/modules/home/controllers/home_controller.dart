@@ -164,10 +164,7 @@ class HomeController extends GetxController {
 
   // Sesi 03: Mengambil CartController secara global melalui Dependency Injection
   CartController get cartController {
-    if (Get.isRegistered<CartController>()) {
-      return Get.find<CartController>();
-    }
-    return Get.put(CartController());
+    return Get.find<CartController>();
   }
 
   // Jumlah badge keranjang membaca langsung dari CartController

@@ -4,6 +4,7 @@ import 'package:e_commerce/app/core/network/dio_client.dart';
 import 'package:e_commerce/app/data/local/product_local_datasource.dart';
 import 'package:e_commerce/app/data/remote/product_remote_datasource.dart';
 import 'package:e_commerce/app/data/repository/product_repository.dart';
+import 'package:e_commerce/app/modules/cart/bindings/cart_binding.dart';
 import '../controllers/wishlist_controller.dart';
 
 /// Sesi 07: Dependency Injection untuk Wishlist (Hive CE Repository)
@@ -11,6 +12,8 @@ import '../controllers/wishlist_controller.dart';
 class WishlistBinding extends Bindings {
   @override
   void dependencies() {
+    CartBinding.ensureDependencies();
+
     // 1. Pastikan DioClient tersedia
     if (!Get.isRegistered<DioClient>()) {
       Get.lazyPut<DioClient>(() => DioClient());

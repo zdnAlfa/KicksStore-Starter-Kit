@@ -1,11 +1,11 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'package:e_commerce/app/core/services/auth_service.dart';
 import 'package:e_commerce/app/core/theme/app_colors.dart';
-import 'package:e_commerce/app/modules/cart/controllers/cart_controller.dart';
 import 'package:e_commerce/app/data/models/cart_item_model.dart';
+import 'package:e_commerce/app/modules/cart/controllers/cart_controller.dart';
+import 'package:e_commerce/app/routes/app_pages.dart';
 
 class CartView extends GetView<CartController> {
   const CartView({super.key});
@@ -32,7 +32,9 @@ class CartView extends GetView<CartController> {
                 Icon(
                   Icons.remove_shopping_cart_outlined,
                   size: 80,
-                  color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+                  color: isDark
+                      ? AppColors.darkTextMuted
+                      : AppColors.lightTextMuted,
                 ),
                 const SizedBox(height: 16),
                 Text(
@@ -40,7 +42,9 @@ class CartView extends GetView<CartController> {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.lightTextPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -48,7 +52,9 @@ class CartView extends GetView<CartController> {
                   'Yuk, mulai belanja sneakers impianmu!',
                   style: TextStyle(
                     fontSize: 14,
-                    color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.lightTextSecondary,
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -57,7 +63,10 @@ class CartView extends GetView<CartController> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 32,
+                      vertical: 12,
+                    ),
                   ),
                   child: const Text('Mulai Belanja'),
                 ),
@@ -72,7 +81,8 @@ class CartView extends GetView<CartController> {
               child: ListView.separated(
                 padding: const EdgeInsets.all(16),
                 itemCount: controller.items.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 16),
+                separatorBuilder: (context, index) =>
+                    const SizedBox(height: 16),
                 itemBuilder: (context, index) {
                   final item = controller.items[index];
                   return _buildCartItemCard(context, item, isDark);
@@ -86,13 +96,19 @@ class CartView extends GetView<CartController> {
     );
   }
 
-  Widget _buildCartItemCard(BuildContext context, CartItemModel item, bool isDark) {
+  Widget _buildCartItemCard(
+    BuildContext context,
+    CartItemModel item,
+    bool isDark,
+  ) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkSurfaceCard : Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
+        border: Border.all(
+          color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -129,13 +145,20 @@ class CartView extends GetView<CartController> {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                          color: isDark
+                              ? AppColors.darkTextPrimary
+                              : AppColors.lightTextPrimary,
                         ),
                       ),
                     ),
                     IconButton(
-                      icon: Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 20),
-                      onPressed: () => _showDeleteDialog(item.id, item.product.name),
+                      icon: Icon(
+                        Icons.delete_outline_rounded,
+                        color: AppColors.error,
+                        size: 20,
+                      ),
+                      onPressed: () =>
+                          _showDeleteDialog(item.id, item.product.name),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                     ),
@@ -146,7 +169,9 @@ class CartView extends GetView<CartController> {
                   'Ukuran: ${item.selectedSize}',
                   style: TextStyle(
                     fontSize: 12,
-                    color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.lightTextSecondary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -163,14 +188,19 @@ class CartView extends GetView<CartController> {
                     ),
                     Container(
                       decoration: BoxDecoration(
-                        border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
+                        border: Border.all(
+                          color: isDark
+                              ? AppColors.darkBorder
+                              : AppColors.lightBorder,
+                        ),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
                         children: [
                           _buildStepperButton(
                             icon: Icons.remove,
-                            onPressed: () => controller.decreaseQuantity(item.id),
+                            onPressed: () =>
+                                controller.decreaseQuantity(item.id),
                             isDark: isDark,
                           ),
                           Padding(
@@ -180,13 +210,16 @@ class CartView extends GetView<CartController> {
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
-                                color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                                color: isDark
+                                    ? AppColors.darkTextPrimary
+                                    : AppColors.lightTextPrimary,
                               ),
                             ),
                           ),
                           _buildStepperButton(
                             icon: Icons.add,
-                            onPressed: () => controller.increaseQuantity(item.id),
+                            onPressed: () =>
+                                controller.increaseQuantity(item.id),
                             isDark: isDark,
                           ),
                         ],
@@ -215,7 +248,9 @@ class CartView extends GetView<CartController> {
         child: Icon(
           icon,
           size: 16,
-          color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+          color: isDark
+              ? AppColors.darkTextPrimary
+              : AppColors.lightTextPrimary,
         ),
       ),
     );
@@ -242,7 +277,11 @@ class CartView extends GetView<CartController> {
             const SizedBox(height: 8),
             _buildSummaryRow('PPN 11%', controller.formattedTax, isDark),
             const SizedBox(height: 8),
-            _buildSummaryRow('Ongkos Kirim', controller.formattedShippingFee, isDark),
+            _buildSummaryRow(
+              'Ongkos Kirim',
+              controller.formattedShippingFee,
+              isDark,
+            ),
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
               child: Divider(height: 1),
@@ -257,16 +296,7 @@ class CartView extends GetView<CartController> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () {
-                  Get.snackbar(
-                    'Checkout Berhasil',
-                    'Pesananmu sedang diproses!',
-                    snackPosition: SnackPosition.TOP,
-                    backgroundColor: AppColors.primary,
-                    colorText: Colors.white,
-                  );
-                  controller.clearCart();
-                },
+                onPressed: _handleCheckout,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
@@ -287,7 +317,12 @@ class CartView extends GetView<CartController> {
     );
   }
 
-  Widget _buildSummaryRow(String label, String value, bool isDark, {bool isBold = false}) {
+  Widget _buildSummaryRow(
+    String label,
+    String value,
+    bool isDark, {
+    bool isBold = false,
+  }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -296,7 +331,9 @@ class CartView extends GetView<CartController> {
           style: TextStyle(
             fontSize: 14,
             fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-            color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+            color: isDark
+                ? AppColors.darkTextSecondary
+                : AppColors.lightTextSecondary,
           ),
         ),
         Text(
@@ -306,10 +343,30 @@ class CartView extends GetView<CartController> {
             fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
             color: isBold
                 ? AppColors.primary
-                : (isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary),
+                : (isDark
+                      ? AppColors.darkTextPrimary
+                      : AppColors.lightTextPrimary),
           ),
         ),
       ],
+    );
+  }
+
+  void _handleCheckout() {
+    final isLoggedIn =
+        Get.isRegistered<AuthService>() && AuthService.to.isLoggedIn.value;
+
+    if (isLoggedIn) {
+      Get.toNamed(Routes.CHECKOUT);
+      return;
+    }
+
+    Get.snackbar(
+      'Login Diperlukan',
+      'Silakan login untuk melanjutkan checkout.',
+      snackPosition: SnackPosition.TOP,
+      backgroundColor: AppColors.primary,
+      colorText: Colors.white,
     );
   }
 
